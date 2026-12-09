@@ -1,5 +1,7 @@
 import { Request, Response } from "express";
 import { TaskService } from "../services/task-service";
+import { createStatusSchema, createTaskSchema } from "../schemas/task-schema";
+import { ZodError } from "zod";
 
 export class TaskController {
   constructor(private taskService: TaskService) {}
@@ -10,10 +12,22 @@ export class TaskController {
     });
   }
 
-  create = (req: Request, res: Response) => {
-    const { title, description } = req.body;
-    const task = this.taskService.create(title, description);
+  private badRequest(res: Response, error: ZodError) {
+    return res.status(400).json({
+      message: "Dados inválidos",
+      errors: error.issues,
+    });
+  }
 
+  create = (req: Request, res: Response) => {
+    const result = createTaskSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return this.badRequest(res, result.error);
+    }
+
+    const { title, description } = result.data;
+    const task = this.taskService.create(title, description);
     return res.status(201).json(task);
   };
 
@@ -23,28 +37,32 @@ export class TaskController {
     return res.status(200).json(list);
   };
 
-  task = (req: Request<{ id: string }>, res: Response) => {
+  findById = (req: Request<{ id: string }>, res: Response) => {
     const { id } = req.params;
 
-    const task = this.taskService.findById(id);
+    const task = this.taskService.findById(id); 
 
     if (!task) {
-      return res.status(404).json({ message: "Not found!" });
+      return this.notFound(res);
     }
     return res.status(200).json(task);
   };
 
   update = (req: Request<{ id: string }>, res: Response) => {
     const { id } = req.params;
-    const { title, description } = req.body;
+    const result = createTaskSchema.safeParse(req.body);
 
-    const updateTask = this.taskService.update(id, title, description);
-
-    if (!updateTask) {
-      return res.status(404).json({ message: "Not found!" });
+    if (!result.success) {
+      return this.badRequest(res, result.error);
     }
 
-    return res.status(200).json(updateTask);
+    const { title, description } = result.data;
+    const task = this.taskService.update(id, title, description);
+
+    if (!task) {
+      return this.notFound(res);
+    }
+    return res.status(200).json(task);
   };
 
   delete = (req: Request<{ id: string }>, res: Response) => {
@@ -53,21 +71,26 @@ export class TaskController {
     const task = this.taskService.delete(id);
 
     if (!task) {
-      return res.status(404).json({ message: "Not found!" });
+      return this.notFound(res);
     }
 
-    return res.status(200).send();
+    return res.status(204).send();
   };
 
   updateStatus = (req: Request<{ id: string }>, res: Response) => {
     const { id } = req.params;
-    const { status } = req.body;
+    const result = createStatusSchema.safeParse(req.body);
 
-    const task = this.taskService.updateStatus(id, status);
+    if (!result.success) {
+      return this.badRequest(res, result.error);
+    }
+
+    const task = this.taskService.updateStatus(id, result.data.status);
 
     if (!task) {
       return this.notFound(res);
     }
+
     return res.status(200).json(task);
   };
 }
