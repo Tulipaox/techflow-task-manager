@@ -2,6 +2,7 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "ES2022",
+    "moduleDetection": "force",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "rootDir": "./frontend",
     "outDir": "./public",
@@ -11,5 +12,5 @@
     "types": []
   },
   "include": ["frontend/**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "public"]
 }

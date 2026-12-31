@@ -21,7 +21,7 @@ const statuses: Record<TaskStatus, string> = {
   done: "Concluído",
 };
 
-// Selecionar elementos HTML com tipagem
+
 function getElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
 
@@ -44,14 +44,12 @@ const descriptionInput =
 
 const taskIdInput = getElement<HTMLInputElement>("task-id");
 
-// Tratamento de erros
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
     : "Ocorreu um erro inesperado.";
 }
 
-// Comunicação com a API
 async function apiRequest<T>(
   url: string,
   options: RequestInit = {}
