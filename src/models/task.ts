@@ -1,4 +1,5 @@
 export type TaskStatus = "todo" | "in_progress" | "done";
+export type TaskPriority = "low" | "medium" | "high";
 
 export interface Task {
     id: string;
@@ -6,4 +7,5 @@ export interface Task {
     description: string;
     status: TaskStatus;
     createdAt: Date;
+    priority: TaskPriority
 }

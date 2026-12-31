@@ -1,4 +1,8 @@
+export {};
+
 type TaskStatus = "todo" | "in_progress" | "done";
+
+type TaskPriority = "low" | "medium" | "high";
 
 interface Task {
   id: string;
@@ -6,11 +10,13 @@ interface Task {
   description: string;
   status: TaskStatus;
   createdAt: string;
+  priority: TaskPriority;
 }
 
 interface TaskInput {
   title: string;
   description: string;
+  priority: TaskPriority;
 }
 
 const API_URL = "/tasks";
@@ -21,6 +27,11 @@ const statuses: Record<TaskStatus, string> = {
   done: "Concluído",
 };
 
+const priorities: Record<TaskPriority, string> = {
+  low: "Baixa",
+  medium: "Média",
+  high: "Alta",
+};
 
 function getElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -43,6 +54,9 @@ const descriptionInput =
   getElement<HTMLTextAreaElement>("description");
 
 const taskIdInput = getElement<HTMLInputElement>("task-id");
+
+const priorityInput =
+  getElement<HTMLSelectElement>("priority");
 
 function getErrorMessage(error: unknown): string {
   return error instanceof Error
@@ -79,7 +93,7 @@ async function apiRequest<T>(
   return response.json() as Promise<T>;
 }
 
-// Carregar tarefas
+
 async function loadTasks(): Promise<void> {
   try {
     const tasks = await apiRequest<Task[]>(API_URL);
@@ -93,7 +107,7 @@ async function loadTasks(): Promise<void> {
   }
 }
 
-// Atualizar dashboard
+
 function updateDashboard(tasks: Task[]): void {
   getElement("total-count").textContent =
     String(tasks.length);
@@ -113,7 +127,7 @@ function updateDashboard(tasks: Task[]): void {
   );
 }
 
-// Renderizar tarefas nas colunas
+
 function renderTasks(tasks: Task[]): void {
   const statusKeys = Object.keys(statuses) as TaskStatus[];
 
@@ -141,13 +155,21 @@ function renderTasks(tasks: Task[]): void {
   });
 }
 
-// Criar cartão de tarefa
+
 function createTaskCard(task: Task): HTMLElement {
   const card = document.createElement("article");
   card.className = "task-card";
 
   const title = document.createElement("h3");
   title.textContent = task.title;
+
+
+  const priority = document.createElement("span");
+
+  priority.className = `priority priority-${task.priority}`;
+
+  priority.textContent =
+    `Prioridade: ${priorities[task.priority]}`;
 
   const description = document.createElement("p");
   description.textContent = task.description;
@@ -159,7 +181,7 @@ function createTaskCard(task: Task): HTMLElement {
     task.createdAt
   ).toLocaleDateString("pt-BR")}`;
 
-  // Seletor de status
+
   const select = document.createElement("select");
 
   select.setAttribute("aria-label", "Status da tarefa");
@@ -191,7 +213,7 @@ function createTaskCard(task: Task): HTMLElement {
     }
   });
 
-  // Botões
+
   const actions = document.createElement("div");
   actions.className = "task-actions";
 
@@ -214,6 +236,7 @@ function createTaskCard(task: Task): HTMLElement {
   actions.append(editButton, deleteButton);
 
   card.append(
+    priority,
     title,
     description,
     date,
@@ -224,7 +247,7 @@ function createTaskCard(task: Task): HTMLElement {
   return card;
 }
 
-// Abrir formulário
+
 function openDialog(task: Task | null = null): void {
   form.reset();
   formError.textContent = "";
@@ -235,11 +258,12 @@ function openDialog(task: Task | null = null): void {
   taskIdInput.value = task?.id || "";
   titleInput.value = task?.title || "";
   descriptionInput.value = task?.description || "";
+  priorityInput.value = task?.priority ?? "medium";
 
   dialog.showModal();
 }
 
-// Criar ou atualizar tarefa
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -248,6 +272,7 @@ form.addEventListener("submit", async event => {
   const data: TaskInput = {
     title: titleInput.value.trim(),
     description: descriptionInput.value.trim(),
+    priority: priorityInput.value as TaskPriority,
   };
 
   const submitButton =
@@ -283,7 +308,6 @@ form.addEventListener("submit", async event => {
   }
 });
 
-// Atualizar status
 async function updateStatus(
   id: string,
   status: TaskStatus
@@ -296,7 +320,7 @@ async function updateStatus(
   await loadTasks();
 }
 
-// Excluir tarefa
+
 async function deleteTask(id: string): Promise<void> {
   const confirmed = window.confirm(
     "Deseja realmente excluir esta tarefa?"
@@ -315,12 +339,11 @@ async function deleteTask(id: string): Promise<void> {
   }
 }
 
-// Eventos
+
 getElement<HTMLButtonElement>("new-task")
   .addEventListener("click", () => openDialog());
 
 getElement<HTMLButtonElement>("cancel")
   .addEventListener("click", () => dialog.close());
 
-// Carregamento inicial
 void loadTasks();

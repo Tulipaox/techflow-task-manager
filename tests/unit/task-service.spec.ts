@@ -106,4 +106,44 @@ describe("TaskService", () => {
     expect(updatedTask).toBeUndefined();
   });
 
+  it("should create a task with default priority", () => {
+    const title = "Estudar Vitest";
+    const description = "Aprender testes unitários";
+
+    const task = taskService.create(title, description);
+
+    expect(task.priority).toBe("medium")
+  });
+
+    it("should create a task with high priority", () => {
+    const title = "Estudar Vitest";
+    const description = "Aprender testes unitários";
+    const priority = "high"
+    const task = taskService.create(title, description, priority);
+
+    expect(task.priority).toBe("high")
+  });
+
+  it("should update task priority", () => {
+     const task = taskService.create("Estudar Node", "Aprender Backend");
+
+    const newTitle = "Estudar GitHub Actions";
+    const newDescription = "Aprender CI/CD";
+    const priority = "high"
+    const updatedTask = taskService.update(task.id, newTitle, newDescription, priority);
+
+    expect(updatedTask?.priority).toBe("high")
+});
+
+  it("should preserve priority when not provided", () => {
+    const task = taskService.create("Estudar Node", "Aprender Backend", "high");
+
+    const newTitle = "Estudar GitHub Actions";
+    const newDescription = "Aprender CI/CD";
+    const updatedTask = taskService.update(task.id, newTitle, newDescription);
+    
+    expect(updatedTask?.title).toBe("Estudar GitHub Actions")
+    expect(updatedTask?.description).toBe("Aprender CI/CD")
+    expect(updatedTask?.priority).toBe("high")
+});
 });

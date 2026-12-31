@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { TaskService } from "../services/task-service";
-import { createStatusSchema, createTaskSchema } from "../schemas/task-schema";
+import { createStatusSchema, createTaskSchema, updateTaskSchema } from "../schemas/task-schema";
 import { ZodError } from "zod";
 
 export class TaskController {
@@ -26,8 +26,8 @@ export class TaskController {
       return this.badRequest(res, result.error);
     }
 
-    const { title, description } = result.data;
-    const task = this.taskService.create(title, description);
+    const { title, description, priority} = result.data;
+    const task = this.taskService.create(title, description, priority);
     return res.status(201).json(task);
   };
 
@@ -50,14 +50,14 @@ export class TaskController {
 
   update = (req: Request<{ id: string }>, res: Response) => {
     const { id } = req.params;
-    const result = createTaskSchema.safeParse(req.body);
+    const result =  updateTaskSchema.safeParse(req.body);
 
     if (!result.success) {
       return this.badRequest(res, result.error);
     }
 
-    const { title, description } = result.data;
-    const task = this.taskService.update(id, title, description);
+    const { title, description, priority} = result.data;
+    const task = this.taskService.update(id, title, description, priority);
 
     if (!task) {
       return this.notFound(res);

@@ -39,10 +39,9 @@ describe("Task Routes", () => {
     expect(response.body).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: createdTask.body.id }),
-      ])
+      ]),
     );
   });
-
 
   it("should be able to find a task by id", async () => {
     const createdTask = await request(app).post("/tasks").send({
@@ -59,7 +58,6 @@ describe("Task Routes", () => {
     expect(response.body.title).toBe("Estudar GitHub Actions");
   });
 
-
   it("should not be able to find a nonexistent task", async () => {
     const response = await request(app).get("/tasks/invalid-id");
 
@@ -75,19 +73,16 @@ describe("Task Routes", () => {
 
     const id = createdTask.body.id;
 
-    const response = await request(app)
-      .patch(`/tasks/${id}`)
-      .send({
-        title: "Estudar GitHub Actions",
-        description: "Aprender CI/CD",
-      });
+    const response = await request(app).patch(`/tasks/${id}`).send({
+      title: "Estudar GitHub Actions",
+      description: "Aprender CI/CD",
+    });
 
     expect(response.status).toBe(200);
     expect(response.body.id).toBe(id);
     expect(response.body.title).toBe("Estudar GitHub Actions");
     expect(response.body.description).toBe("Aprender CI/CD");
   });
-
 
   it("should be able to update task status", async () => {
     const createdTask = await request(app).post("/tasks").send({
@@ -97,11 +92,9 @@ describe("Task Routes", () => {
 
     const id = createdTask.body.id;
 
-    const response = await request(app)
-      .patch(`/tasks/${id}/status`)
-      .send({
-        status: "done",
-      });
+    const response = await request(app).patch(`/tasks/${id}/status`).send({
+      status: "done",
+    });
 
     expect(response.status).toBe(200);
     expect(response.body.status).toBe("done");
@@ -130,4 +123,70 @@ describe("Task Routes", () => {
     expect(response.status).toBe(404);
     expect(response.body.message).toBe("Not found!");
   });
+  it("should create a task with default priority", async () => {
+    const response = await request(app).post("/tasks").send({
+      title: "Estudar Supertest",
+      description: "Aprender testes de integração",
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.id).toBeDefined();
+    expect(response.body.priority).toBe("medium");
+  });
+  it("should create a task with high priority", async () => {
+    const response = await request(app).post("/tasks").send({
+      title: "Estudar Supertest",
+      description: "Aprender testes de integração",
+      priority: "high",
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.priority).toBe("high");
+  });
+
+  it("should reject an invalid task priority", async () => {
+    const response = await request(app).post("/tasks").send({
+      title: "Estudar Supertest",
+      description: "Aprender testes de integração",
+      priority: "urgent",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Dados inválidos");
+  });
+
+  it("should update task priority", async () => {
+    const response = await request(app).post("/tasks").send({
+      title: "Estudar Supertest",
+      description: "Aprender testes de integração",
+      priority: "low",
+    });
+    const { id } = response.body;
+
+    const responseUptade = await request(app).patch(`/tasks/${id}`).send({
+      title: "Estudar GitHub Actions",
+      description: "Aprender CI/CD",
+      priority: "high",
+    });
+
+    expect(responseUptade.status).toBe(200);
+    expect(responseUptade.body.priority).toBe("high");
+  });
+
+  it("should preserve priority when not provided", async () => {
+        const response = await request(app).post("/tasks").send({
+      title: "Estudar Supertest",
+      description: "Aprender testes de integração",
+      priority: "high",
+    });
+    const { id } = response.body;
+
+    const responseUptade = await request(app).patch(`/tasks/${id}`).send({
+      title: "Estudar GitHub Actions",
+      description: "Aprender CI/CD",
+    });
+
+    expect(responseUptade.status).toBe(200);
+    expect(responseUptade.body.priority).toBe("high");
+});
 });

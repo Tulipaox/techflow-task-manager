@@ -1,17 +1,18 @@
 
 import { randomUUID } from "node:crypto";
-import { Task, TaskStatus } from "../models/task";
+import { Task, TaskStatus, TaskPriority } from "../models/task";
 
 export class TaskService {
   private tasks: Task[] = [];
 
-  create(title: string, description: string): Task {
+  create(title: string, description: string, priority: TaskPriority = "medium"): Task {
     const task: Task = {
       id: randomUUID(),
       description,
       title,
       status: "todo",
       createdAt: new Date(),
+      priority
     };
 
     this.tasks.push(task);
@@ -28,7 +29,7 @@ export class TaskService {
     return taskById;
   }
 
-  update(id: string, title: string, description: string): Task | undefined {
+  update(id: string, title: string, description: string, priority?: TaskPriority): Task | undefined {
     const taskById = this.findById(id);
 
     if (!taskById) {
@@ -36,6 +37,7 @@ export class TaskService {
     }
     taskById.title = title;
     taskById.description = description;
+    taskById.priority = priority ?? taskById.priority;
 
     return taskById;
   }
