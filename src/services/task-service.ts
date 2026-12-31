@@ -1,18 +1,21 @@
-
 import { randomUUID } from "node:crypto";
 import { Task, TaskStatus, TaskPriority } from "../models/task";
 
 export class TaskService {
   private tasks: Task[] = [];
 
-  create(title: string, description: string, priority: TaskPriority = "medium"): Task {
+  create(
+    title: string,
+    description: string,
+    priority: TaskPriority = "medium",
+  ): Task {
     const task: Task = {
       id: randomUUID(),
       description,
       title,
       status: "todo",
       createdAt: new Date(),
-      priority
+      priority,
     };
 
     this.tasks.push(task);
@@ -29,7 +32,12 @@ export class TaskService {
     return taskById;
   }
 
-  update(id: string, title: string, description: string, priority?: TaskPriority): Task | undefined {
+  update(
+    id: string,
+    title: string,
+    description: string,
+    priority?: TaskPriority,
+  ): Task | undefined {
     const taskById = this.findById(id);
 
     if (!taskById) {
@@ -43,24 +51,24 @@ export class TaskService {
   }
 
   delete(id: string): boolean {
-    const taskById = this.findById(id)
+    const taskById = this.findById(id);
 
-    if(!taskById){
-        return false
+    if (!taskById) {
+      return false;
     }
 
     this.tasks = this.tasks.filter((task) => task.id !== id);
 
-    return true
-}
+    return true;
+  }
 
-    updateStatus(id: string, status: TaskStatus): Task| undefined {
-        const taskById = this.findById(id)
+  updateStatus(id: string, status: TaskStatus): Task | undefined {
+    const taskById = this.findById(id);
 
-        if(!taskById){
-            return undefined
-        }
-        taskById.status = status
-        return taskById
+    if (!taskById) {
+      return undefined;
     }
+    taskById.status = status;
+    return taskById;
+  }
 }
