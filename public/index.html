@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechFlow | Task Manager</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Tech<span>Flow</span></h1>
+      <p>Gerenciamento ágil de tarefas</p>
+    </div>
+    <button id="new-task">+ Nova tarefa</button>
+  </header>
+
+  <main>
+    <section class="dashboard">
+      <article class="stat">
+        <p>Total de tarefas</p>
+        <strong id="total-count">0</strong>
+      </article>
+
+      <article class="stat">
+        <p>A fazer</p>
+        <strong id="todo-count">0</strong>
+      </article>
+
+      <article class="stat">
+        <p>Em andamento</p>
+        <strong id="progress-count">0</strong>
+      </article>
+
+      <article class="stat">
+        <p>Concluídas</p>
+        <strong id="done-count">0</strong>
+      </article>
+    </section>
+
+    <p id="message" role="status"></p>
+
+    <section class="board">
+      <article class="column">
+        <h2><span class="dot todo"></span> A fazer</h2>
+        <div id="todo" class="task-list"></div>
+      </article>
+
+      <article class="column">
+        <h2><span class="dot progress"></span> Em andamento</h2>
+        <div id="in_progress" class="task-list"></div>
+      </article>
+
+      <article class="column">
+        <h2><span class="dot done"></span> Concluído</h2>
+        <div id="done" class="task-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="task-dialog">
+    <form id="task-form">
+      <h2 id="form-title">Nova tarefa</h2>
+
+      <input type="hidden" id="task-id">
+
+      <label for="title">Título</label>
+      <input id="title" type="text"
+        minlength="3" maxlength="100" required>
+
+      <label for="description">Descrição</label>
+      <textarea id="description" rows="5"
+        minlength="3" maxlength="500" required></textarea>
+
+      <p id="form-error" role="alert"></p>
+
+      <div class="form-actions">
+        <button type="button" id="cancel" class="secondary">
+          Cancelar
+        </button>
+        <button type="submit">Salvar tarefa</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>TechFlow Solutions — Sistema de gerenciamento ágil</footer>
+</body>
+</html>

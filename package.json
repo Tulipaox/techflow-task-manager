@@ -7,14 +7,16 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "dev": "tsx watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
-  },
+  "dev": "npm run build:frontend && tsx watch src/server.ts",
+  "build": "npm run build:backend && npm run build:frontend",
+  "build:backend": "tsc",
+  "build:frontend": "tsc -p tsconfig.frontend.json",
+  "start": "node dist/server.js",
+  "test": "vitest run",
+  "test:watch": "vitest",
+  "lint": "eslint .",
+  "lint:fix": "eslint . --fix"
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Tulipaox/techflow-task-manager.git"

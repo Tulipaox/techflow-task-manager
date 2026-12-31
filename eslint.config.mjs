@@ -4,7 +4,12 @@ import globals from "globals";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "node_modules/**", "coverage/**"],
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      "coverage/**",
+      "public/app.js",
+    ],
   },
 
   js.configs.recommended,
@@ -25,6 +30,14 @@ export default tseslint.config(
           argsIgnorePattern: "^_",
         },
       ],
+    },
+  },
+
+  {
+    files: ["frontend/**/*.ts"],
+
+    languageOptions: {
+      globals: globals.browser,
     },
   }
 );
